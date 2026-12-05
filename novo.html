@@ -1330,5 +1330,10 @@ window.PortalMAP=(function(){
   }
 })();
 </script>
+<script>
+/* Lotes de envio: conta o clique no link de cada bloco (sem dados pessoais). */
+(function(){try{var m=location.search.match(/[?&]l=(LT-\d{4}-B\d{2})/);if(!m)return;var k='mapLote:'+m[1];if(localStorage.getItem(k))return;localStorage.setItem(k,'1');
+fetch('https://script.google.com/macros/s/AKfycbz726zGhy4aDOOMWJHMOYh6h6QKpm6svEQFk9RxIBrjuYhoY9C9MvgqZopIOnhF3nWu/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'loteClique',args:[{c:m[1]}]}),redirect:'follow'}).catch(function(){});}catch(e){}})();
+</script>
 </body>
 </html>
