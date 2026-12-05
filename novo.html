@@ -247,7 +247,7 @@ a.pcard:hover{border-color:var(--p500)}
   <p class="muted">Conheça as diretrizes que mantêm o MAP um espaço seguro, respeitoso e acolhedor para todos.</p>
   <ul class="lista-regras">
     <li><span><b>Permanência na Comunidade.</b> Permanecer na Comunidade MAP é obrigatório para quem deseja usufruir dos benefícios, porque eles ficam disponíveis dentro da comunidade e não fora dela.</span></li>
-    <li><span><b>Grupos.</b> Para usar os benefícios, é preciso estar no grupo do seu Estado ou no de Membros.</span></li>
+    <li><span><b>Avisos e grupos.</b> Os avisos do MAP para você e para a sua região chegam na sua área do membro, aqui na Porta de Entrada. Os grupos de WhatsApp são opcionais.</span></li>
     <li><span><b>Um de cada vez.</b> Um curso ou consulta por vez.</span></li>
     <li><span><b>Gratuito ou valor social.</b> Gratuito para Armys em situação de carência; valores simbólicos para quem pode contribuir. Nos dois casos é obrigatório ajudar a divulgar o parceiro que doa o serviço, mesmo para quem paga o valor social. É uma forma de demonstrar respeito e de ajudar a divulgar o trabalho de quem se importa com todos nós.</span></li>
     <li><span><b>Prioridade.</b> A prioridade no atendimento é para pessoas que estejam em momentos de urgência ou perigo.</span></li>
@@ -318,11 +318,11 @@ a.pcard:hover{border-color:var(--p500)}
   <span class="passo">Primeira vez no MAP</span>
   <h2 id="t-membro">Quero ser membro</h2>
   <div id="membro-cadastro" class="oculto">
-    <p>Primeiro, faça seu cadastro de membro. Depois volte aqui para escolher seus grupos.</p>
+    <p>Primeiro, faça seu cadastro de membro. Depois volte aqui para continuar.</p>
     <a class="btn" id="a-membro" target="_blank" rel="noopener">Fazer meu cadastro de membro</a>
     <div class="sec-titulo">Depois do cadastro</div>
   </div>
-  <p>Em quais grupos você quer entrar?</p>
+  <p>Os avisos do MAP chegam na sua área do membro, aqui na Porta de Entrada. Se quiser, você também pode entrar nos grupos de WhatsApp. Qual opção você prefere?</p>
   <div class="opcoes" role="radiogroup" aria-labelledby="t-membro">
     <label class="opcao"><input type="radio" name="grupo" value="estado_grupao" checked><span><b>Grupo de Estado e Grupão</b><br><span class="muted">Avisos do seu estado e da comunidade toda.</span></span></label>
     <label class="opcao"><input type="radio" name="grupo" value="so_estado"><span><b>Só o grupo de Estado</b><br><span class="muted">Avisos e atendimentos do seu estado.</span></span></label>
@@ -1314,10 +1314,10 @@ window.PortalMAP=(function(){
     $('fim-triagem').innerHTML=t;
     var g='';
     if(S.caminho==='membro'||S.caminho==='beneficios'){
-      g='<div class="bloco-fim"><h2>Entre nos grupos</h2><p>Para usar os benefícios, é obrigatório ficar no grupo do seu estado.</p>';
+      g='<div class="bloco-fim"><h2>Seus avisos chegam na sua área</h2><p>Lançamentos, novas turmas e oportunidades para você e para a sua região aparecem em <b>Já sou do MAP › Minha área</b>. Se quiser, entre também nos grupos de WhatsApp:</p>';
       if(r.grupoEstado)g+='<a class="btn" href="'+esc(r.grupoEstado)+'" target="_blank" rel="noopener">Entrar no grupo do meu estado</a>';
       if(r.grupao)g+='<a class="btn sec" href="'+esc(r.grupao)+'" target="_blank" rel="noopener">Entrar no Grupão</a>';
-      if(!r.grupoEstado)g+='<div class="aviso warn">O link do seu grupo ainda não está disponível aqui. A equipe vai enviar para você pelo WhatsApp.</div>';
+      if(!r.grupoEstado)g+='<div class="aviso warn">O link do grupo do seu estado ainda não está disponível aqui. Enquanto isso, acompanhe os avisos pela sua área do membro.</div>';
       g+='</div>';
     }
     $('fim-grupos').innerHTML=g;
