@@ -538,6 +538,7 @@ a.pcard:hover{border-color:var(--p500)}
     </div>
     <div class="pt-abas" role="tablist">
       <button type="button" class="chip" role="tab" data-aba="perfil" aria-pressed="true">Meu perfil</button>
+      <button type="button" class="chip" role="tab" data-aba="avisos" aria-pressed="false" id="pt-aba-avisos">Avisos da minha região</button>
       <button type="button" class="chip" role="tab" data-aba="jornada" aria-pressed="false">Minha jornada</button>
       <button type="button" class="chip" role="tab" data-aba="eventos" aria-pressed="false">Meus eventos</button>
       <button type="button" class="chip oculto" role="tab" data-aba="gestao" aria-pressed="false" id="pt-aba-gestao">Consultar pessoas</button>
@@ -622,13 +623,51 @@ window.PortalMAP=(function(){
     b.addEventListener('click',function(){aba=b.getAttribute('data-aba');pintar()});
   });
 
+  /* Avisos da minha região: mural regional publicado pela equipe do MAP no MAP OS. */
+  var AV={lista:null,erro:false};
+  var API_AVISOS='https://script.google.com/macros/s/AKfycbz726zGhy4aDOOMWJHMOYh6h6QKpm6svEQFk9RxIBrjuYhoY9C9MvgqZopIOnhF3nWu/exec';
+  function chaveVistos(){return 'mapAvisosVistos:'+((D&&D.pessoa&&D.pessoa.matricula)||'')}
+  function vistos(){try{return JSON.parse(localStorage.getItem(chaveVistos())||'[]')}catch(x){return []}}
+  function novosAvisos(){var v=vistos();return (AV.lista||[]).filter(function(a){return v.indexOf(a.id)<0}).length}
+  function rotuloAvisos(){var n=novosAvisos(),b=g('pt-aba-avisos');if(b)b.innerHTML='Avisos da minha região'+(n?' <span style="background:#e5397a;color:#fff;border-radius:999px;padding:1px 8px;font-size:.78rem;margin-left:4px">'+n+(n>1?' novos':' novo')+'</span>':'')}
+  function carregarAvisos(){
+    AV={lista:null,erro:false};rotuloAvisos();
+    var p=D&&D.pessoa;if(!p)return;
+    fetch(API_AVISOS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'muralRegionalLer',args:[{estado:p.estado||'',pais:p.pais||''}]}),redirect:'follow'})
+      .then(function(r){return r.json()}).then(function(j){var r=j&&j.r;AV.lista=(r&&r.ok&&r.avisos)||[];AV.regiao=r&&r.regiao;rotuloAvisos();if(aba==='perfil'||aba==='avisos')pintar()})
+      .catch(function(){AV.lista=[];AV.erro=true;rotuloAvisos();if(aba==='avisos')pintar()});
+  }
+  function bannerAvisos(){
+    var n=novosAvisos();if(!n)return '';
+    return '<button type="button" id="pt-av-banner" class="pt-quadro" style="display:block;width:100%;text-align:left;cursor:pointer;border:2px solid #e5397a;background:#fff5f9"><b style="color:#b0225c">Você tem '+n+(n>1?' avisos novos':' aviso novo')+' do MAP para a sua região</b><br><span class="muted">Toque para ler.</span></button>';
+  }
+  function htmlAvisos(){
+    if(AV.lista===null)return '<div class="vazio">Carregando os avisos…</div>';
+    if(AV.erro)return '<div class="vazio">Não foi possível carregar os avisos agora. Tente de novo em instantes.</div>';
+    if(!AV.lista.length)return '<div class="vazio">Nenhum aviso para a sua região no momento. Quando a equipe do MAP publicar lançamentos, novas turmas e oportunidades, eles aparecem aqui.</div>';
+    var v=vistos();
+    return AV.lista.map(function(a){
+      var novo=v.indexOf(a.id)<0;
+      return '<div class="pt-quadro"'+(novo?' style="border-left:4px solid #e5397a"':'')+'>'+(novo?'<span style="background:#e5397a;color:#fff;border-radius:999px;padding:1px 8px;font-size:.75rem">novo</span> ':'')+
+        '<small class="muted">'+esc(a.data)+' · para '+esc(a.para)+'</small><h3 style="margin:6px 0">'+esc(a.titulo)+'</h3>'+
+        '<p style="white-space:pre-line;margin:0 0 6px">'+esc(a.texto)+'</p>'+
+        (a.link&&/^https:\/\//.test(a.link)?'<a class="btn" href="'+esc(a.link)+'" target="_blank" rel="noopener">Saiba mais</a>':'')+
+        (a.ate?'<p class="muted" style="margin:6px 0 0;font-size:.85rem">Válido até '+esc(a.ate)+'</p>':'')+'</div>';
+    }).join('')+'<p class="muted">Você recebe aqui os avisos do MAP para todos os membros e para a sua região. Para mudar a sua cidade, estado ou país, fale com a equipe do MAP.</p>';
+  }
+  function marcarVistos(){
+    if(!AV.lista||!AV.lista.length)return;
+    try{var v=vistos();AV.lista.forEach(function(a){if(v.indexOf(a.id)<0)v.push(a.id)});localStorage.setItem(chaveVistos(),JSON.stringify(v.slice(-200)))}catch(x){}
+    setTimeout(rotuloAvisos,1500);
+  }
+
   function mostrarMenor(msg){g('pt-menor-msg').textContent=msg||'';painel('pt-menor')}
   function mostrarArea(){
     var p=D.pessoa;aba='perfil';
     g('pt-ola').textContent='Olá, '+p.nomeCurto+'!';
     g('pt-sub').textContent='Matrícula '+p.matricula;
     g('pt-aba-gestao').classList.toggle('oculto',!D.gestao);
-    painel('pt-area');pintar();
+    painel('pt-area');pintar();carregarAvisos();
   }
 
    
@@ -662,6 +701,7 @@ window.PortalMAP=(function(){
     if(aba==='gestao'){pintarGestao();return}
     var h='',p=D.pessoa;
     if(aba==='perfil'){
+      h+=bannerAvisos();
       var onde=[p.cidade,p.estado,p.pais].filter(Boolean).join(' · ');
       h+='<div class="pt-quadro"><h3>Meus dados no MAP</h3>'+
         linha('Nome',p.nome)+linha('Matrícula',p.matricula)+linha('E-mail',p.email)+
@@ -673,12 +713,16 @@ window.PortalMAP=(function(){
       h+='<div class="pt-quadro"><h3>Minhas solicitações</h3><p class="muted" style="margin:0">Pedido de licença, desligamento ou distrato de parceria e atualização dos seus dados (celular, e-mail, endereço). Licença e desligamento passam pela coordenação do seu projeto e depois pelo RH; você acompanha tudo por lá.</p>'+
         '<a class="btn" href="https://script.google.com/macros/s/AKfycbz726zGhy4aDOOMWJHMOYh6h6QKpm6svEQFk9RxIBrjuYhoY9C9MvgqZopIOnhF3nWu/exec?pagina=solicitacoes" target="_blank" rel="noopener">Abrir Minhas solicitações</a></div>';
       h+='<p class="muted">Seus dados ficam protegidos: só você e a equipe autorizada do MAP veem esta área.</p>';
+    }else if(aba==='avisos'){
+      h=htmlAvisos();
     }else if(aba==='jornada'){
       h=cardsJornada(D.jornada,'Ainda não encontramos projetos ou benefícios no seu histórico.');
     }else{
       h=cardsEventos(D.eventos,'Ainda não encontramos eventos no seu histórico.');
     }
     g('pt-conteudo').innerHTML=h;
+    var bn=g('pt-av-banner');if(bn)bn.addEventListener('click',function(){aba='avisos';pintar()});
+    if(aba==='avisos')marcarVistos();
   }
 
    
