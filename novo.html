@@ -171,6 +171,7 @@ main{max-width:760px}
 .atalhos .atalho{grid-column:span 2}.atalhos .atalho:nth-child(n+4){grid-column:span 3}
 @media (min-width:620px){.atalhos{grid-template-columns:repeat(5,1fr)}.atalhos .atalho,.atalhos .atalho:nth-child(n+4){grid-column:auto}}
 .t1{--bg-t:#EEE3FB;--cor-t:#772C81}.t2{--bg-t:#FFF3DB;--cor-t:#D98F00}.t3{--bg-t:#E0F5F1;--cor-t:#0F7C6B}.t4{--bg-t:#FCE3F0;--cor-t:#D6338A}.t5{--bg-t:#FFEBDD;--cor-t:#FF7B17}
+.lanc-faixa{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;margin-top:18px;border-radius:18px;padding:16px 18px;background:linear-gradient(120deg,#772C81,#C04DCC);color:#fff}.lanc-faixa b{display:block;font-size:1.05rem}.lanc-faixa small{opacity:.9}.lanc-card{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}.lanc-card h3{margin:6px 0}.lanc-card p{white-space:pre-line;margin:6px 0}.lanc-tag{display:inline-block;font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 10px;background:#EEE3FB;color:#772C81;margin-right:6px}.lanc-gate{margin-top:10px;border:1.5px dashed #C04DCC;border-radius:14px;padding:12px;background:#FCF5FD}
 .jamembro{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:16px}
 .jamembro b{display:block;font-size:1.05rem;color:var(--p800)}
 .jamembro small{color:var(--muted);font-size:.9rem}
@@ -222,6 +223,7 @@ a.pcard:hover{border-color:var(--p500)}
   <div class="sec-titulo grande">Como você quer participar do MAP?</div>
   <p class="muted sub">Escolha uma opção abaixo e comece a sua jornada com a gente.</p>
   <div class="cartoes" id="c-home"></div>
+  <button type="button" class="lanc-faixa" data-go="lancamentos"><span><b>Lançamentos e turmas abertas</b><small>Novas turmas, vagas e projetos do MAP. Veja e inscreva-se.</small></span><span data-ico="arrow"></span></button>
   <div class="atalhos" id="atalhos"></div>
   <div class="jamembro">
     <div><b>Já é membro do MAP?</b><small>Acesse sua área, benefícios, vagas e parcerias.</small></div>
@@ -270,6 +272,13 @@ a.pcard:hover{border-color:var(--p500)}
   <div class="cab-tela"><div><span class="passo">Projetos</span><h2 id="t-projetos">Meus Projetos</h2></div><span class="ic-grande t2" data-ico="layers"></span></div>
   <p class="muted">Conheça os projetos do MAP, acompanhe as ações em andamento e descubra como participar.</p>
   <a class="btn" href="https://www.movimentoarmypower.org/nossas-frentes" target="_blank" rel="noopener">Ver Nossas Frentes</a>
+</section>
+
+<section id="s-lancamentos" class="screen" aria-labelledby="t-lancamentos">
+  <button class="voltar" data-voltar>‹ Voltar</button><br>
+  <div class="cab-tela"><div><span class="passo">Benefícios do MAP</span><h2 id="t-lancamentos">Lançamentos e turmas abertas</h2></div><span class="ic-grande t1" data-ico="star"></span></div>
+  <p class="muted">Novas turmas, vagas e projetos dos programas do MAP. Os benefícios são para membros: cada projeto tem vagas gratuitas ou com valor social, conforme a situação de cada pessoa.</p>
+  <div id="lanc-lista"><div class="vazio">Carregando…</div></div>
 </section>
 
 <section id="s-eventos" class="screen" aria-labelledby="t-eventos">
@@ -538,7 +547,7 @@ a.pcard:hover{border-color:var(--p500)}
     </div>
     <div class="pt-abas" role="tablist">
       <button type="button" class="chip" role="tab" data-aba="perfil" aria-pressed="true">Meu perfil</button>
-      <button type="button" class="chip" role="tab" data-aba="avisos" aria-pressed="false" id="pt-aba-avisos">Avisos da minha região</button>
+      <button type="button" class="chip" role="tab" data-aba="avisos" aria-pressed="false" id="pt-aba-avisos">Meus avisos</button>
       <button type="button" class="chip" role="tab" data-aba="jornada" aria-pressed="false">Minha jornada</button>
       <button type="button" class="chip" role="tab" data-aba="eventos" aria-pressed="false">Meus eventos</button>
       <button type="button" class="chip oculto" role="tab" data-aba="gestao" aria-pressed="false" id="pt-aba-gestao">Consultar pessoas</button>
@@ -629,17 +638,18 @@ window.PortalMAP=(function(){
   function chaveVistos(){return 'mapAvisosVistos:'+((D&&D.pessoa&&D.pessoa.matricula)||'')}
   function vistos(){try{return JSON.parse(localStorage.getItem(chaveVistos())||'[]')}catch(x){return []}}
   function novosAvisos(){var v=vistos();return (AV.lista||[]).filter(function(a){return v.indexOf(a.id)<0}).length}
-  function rotuloAvisos(){var n=novosAvisos(),b=g('pt-aba-avisos');if(b)b.innerHTML='Avisos da minha região'+(n?' <span style="background:#e5397a;color:#fff;border-radius:999px;padding:1px 8px;font-size:.78rem;margin-left:4px">'+n+(n>1?' novos':' novo')+'</span>':'')}
+  function rotuloAvisos(){var n=novosAvisos(),b=g('pt-aba-avisos');if(b)b.innerHTML='Meus avisos'+(n?' <span style="background:#e5397a;color:#fff;border-radius:999px;padding:1px 8px;font-size:.78rem;margin-left:4px">'+n+(n>1?' novos':' novo')+'</span>':'')}
   function carregarAvisos(){
-    AV={lista:null,erro:false};rotuloAvisos();
+    AV={lista:null,erro:false,proj:[]};rotuloAvisos();
     var p=D&&D.pessoa;if(!p)return;
+    try{google.script.run.withSuccessHandler(function(r){var l=(r&&r.ok&&r.avisos)||[];l.forEach(function(a){a.para=a.para+' (seu projeto)'});AV.proj=l;if(AV.reg){AV.lista=(AV.lista||[]).filter(function(a){return !a.projeto}).concat(l);rotuloAvisos();if(aba==='perfil'||aba==='avisos')pintar()}}).withFailureHandler(function(){}).portalAvisosProjetos(sessao.e,sessao.t)}catch(x){}
     fetch(API_AVISOS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'muralRegionalLer',args:[{estado:p.estado||'',pais:p.pais||''}]}),redirect:'follow'})
-      .then(function(r){return r.json()}).then(function(j){var r=j&&j.r;AV.lista=(r&&r.ok&&r.avisos)||[];AV.regiao=r&&r.regiao;rotuloAvisos();if(aba==='perfil'||aba==='avisos')pintar()})
+      .then(function(r){return r.json()}).then(function(j){var r=j&&j.r;AV.lista=((r&&r.ok&&r.avisos)||[]).concat(AV.proj||[]);AV.regiao=r&&r.regiao;AV.reg=true;rotuloAvisos();if(aba==='perfil'||aba==='avisos')pintar()})
       .catch(function(){AV.lista=[];AV.erro=true;rotuloAvisos();if(aba==='avisos')pintar()});
   }
   function bannerAvisos(){
     var n=novosAvisos();if(!n)return '';
-    return '<button type="button" id="pt-av-banner" class="pt-quadro" style="display:block;width:100%;text-align:left;cursor:pointer;border:2px solid #e5397a;background:#fff5f9"><b style="color:#b0225c">Você tem '+n+(n>1?' avisos novos':' aviso novo')+' do MAP para a sua região</b><br><span class="muted">Toque para ler.</span></button>';
+    return '<button type="button" id="pt-av-banner" class="pt-quadro" style="display:block;width:100%;text-align:left;cursor:pointer;border:2px solid #e5397a;background:#fff5f9"><b style="color:#b0225c">Você tem '+n+(n>1?' avisos novos':' aviso novo')+' do MAP para você</b><br><span class="muted">Toque para ler.</span></button>';
   }
   function htmlAvisos(){
     if(AV.lista===null)return '<div class="vazio">Carregando os avisos…</div>';
@@ -653,7 +663,7 @@ window.PortalMAP=(function(){
         '<p style="white-space:pre-line;margin:0 0 6px">'+esc(a.texto)+'</p>'+
         (a.link&&/^https:\/\//.test(a.link)?'<a class="btn" href="'+esc(a.link)+'" target="_blank" rel="noopener">Saiba mais</a>':'')+
         (a.ate?'<p class="muted" style="margin:6px 0 0;font-size:.85rem">Válido até '+esc(a.ate)+'</p>':'')+'</div>';
-    }).join('')+'<p class="muted">Você recebe aqui os avisos do MAP para todos os membros e para a sua região. Para mudar a sua cidade, estado ou país, fale com a equipe do MAP.</p>';
+    }).join('')+'<p class="muted">Você recebe aqui os avisos do MAP para todos os membros, para a sua região e dos projetos de que você participa. Para mudar a sua cidade, estado ou país, fale com a equipe do MAP.</p>';
   }
   function marcarVistos(){
     if(!AV.lista||!AV.lista.length)return;
@@ -988,8 +998,39 @@ window.PortalMAP=(function(){
     });
   }
 
+  /* Lançamentos e turmas abertas: publicados pelas equipes dos projetos no MAP OS. Só membros se inscrevem. */
+  var API_CENTRAL='https://script.google.com/macros/s/AKfycbz726zGhy4aDOOMWJHMOYh6h6QKpm6svEQFk9RxIBrjuYhoY9C9MvgqZopIOnhF3nWu/exec';
+  var LANC=null;
+  function eMembroLogado(){try{return !!(localStorage.getItem('mapPortalEmail')&&localStorage.getItem('mapPortalToken'))}catch(x){return false}}
+  function abrirLancamentos(){
+    ir('lancamentos');var el=$('lanc-lista');
+    if(LANC){pintarLanc();return}
+    el.innerHTML='<div class="vazio">Carregando…</div>';
+    fetch(API_CENTRAL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'lancamentosPublicos',args:[]}),redirect:'follow'})
+      .then(function(r){return r.json()}).then(function(j){var r=j&&j.r;LANC=(r&&r.ok&&r.lista)||[];pintarLanc()})
+      .catch(function(){el.innerHTML='<div class="vazio">Não foi possível carregar agora. Tente de novo em instantes.</div>'});
+  }
+  function pintarLanc(){
+    var el=$('lanc-lista');
+    if(!LANC.length){el.innerHTML='<div class="vazio">No momento não há turmas ou lançamentos abertos. Quando abrir uma nova turma, ela aparece aqui e na sua área do membro.</div>';return}
+    el.innerHTML=LANC.map(function(o,i){
+      return '<article class="lanc-card"><span class="lanc-tag">'+esc(o.frente)+'</span><span class="lanc-tag" style="background:#FFF3DB;color:#9a5b00">'+esc(o.tipo)+'</span>'+
+        '<h3>'+esc(o.titulo)+'</h3><small class="muted">'+esc(o.projeto)+(o.validade?' · inscrições até '+esc(o.validade):'')+'</small><p>'+esc(o.texto)+'</p>'+
+        '<button type="button" class="btn" data-lanc="'+i+'">Quero me inscrever</button><div id="lanc-g-'+i+'"></div></article>';
+    }).join('');
+    Array.prototype.forEach.call(el.querySelectorAll('[data-lanc]'),function(b){b.addEventListener('click',function(){gateLanc(Number(b.getAttribute('data-lanc')))})});
+  }
+  function gateLanc(i){
+    var o=LANC[i],lk=seguro(o.link),box=$('lanc-g-'+i);
+    if(eMembroLogado()&&lk){window.open(lk,'_blank','noopener');return}
+    box.innerHTML='<div class="lanc-gate"><b>Esta inscrição é para membros do MAP.</b>'+
+      '<p class="muted" style="margin:6px 0">Para ter acesso gratuito aos benefícios do MAP, primeiro faça o seu cadastro como membro. Cada projeto tem vagas gratuitas ou com valor social, de acordo com a situação de cada pessoa.</p>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:8px">'+(lk?'<a class="btn" href="'+esc(lk)+'" target="_blank" rel="noopener">Já sou membro: fazer a inscrição</a>':'<button type="button" class="btn" data-go="portal">Já sou membro: entrar na minha área</button>')+
+      '<button type="button" class="btn sec" data-go="membro">Ainda não sou membro: quero me cadastrar</button></div></div>';
+  }
+
   function go(k){
-    if(k==='novo'||k==='ja'||k==='parceria'||k==='ajuda'||k==='regras'||k==='sobre'||k==='projetos'){ir(k)}else if(k==='eventos'){abrirEventos()}else if(k==='parceiros'){abrirParceiros()}else if(k.indexOf('pcat:')===0){abrirPcat(k.slice(5))}
+    if(k==='novo'||k==='ja'||k==='parceria'||k==='ajuda'||k==='regras'||k==='sobre'||k==='projetos'){ir(k)}else if(k==='eventos'){abrirEventos()}else if(k==='lancamentos'){abrirLancamentos()}else if(k==='parceiros'){abrirParceiros()}else if(k.indexOf('pcat:')===0){abrirPcat(k.slice(5))}
     else if(k==='membro'){S.caminho='membro';abrirMembro()}
     else if(k==='voluntario'){S.caminho='voluntario';abrirVagas()}
     else if(k==='beneficios'){S.caminho='beneficios';abrirLista('beneficios')}
@@ -1015,6 +1056,7 @@ window.PortalMAP=(function(){
     if(PAGINA_INICIAL==='vagas'){S.caminho='voluntario';abrirVagas()}
     else if(PAGINA_INICIAL==='parcerias'){ir('parceria')}
     else if(PAGINA_INICIAL==='portal'&&window.PortalMAP){window.PortalMAP.abrir(ir,$)}
+    else if(/lancamentos/.test(location.hash)||new URLSearchParams(location.search).get('pagina')==='lancamentos'){abrirLancamentos()}
   });
 
    
