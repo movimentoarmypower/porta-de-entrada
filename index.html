@@ -169,6 +169,31 @@ label.campo{display:block;margin:15px 0 0;font-weight:700}
 </section>
 
 
+<section id="s-projetos" class="screen" aria-labelledby="t-projetos">
+  <button class="voltar" data-voltar>‹ Voltar</button><br>
+  <span class="passo">Projetos do MAP</span>
+  <h2 id="t-projetos">Conheça os portais dos projetos</h2>
+  <p class="muted">Cada projeto do MAP tem o seu portal. Toque em um projeto para ver o que ele oferece.</p>
+  <div class="cartoes" id="c-projetos"></div>
+</section>
+
+
+<section id="s-proj" class="screen" aria-labelledby="t-proj">
+  <button class="voltar" data-voltar>‹ Voltar</button><br>
+  <span class="passo" id="proj-area"></span>
+  <h2 id="t-proj"></h2>
+  <p id="proj-desc"></p>
+  <div class="sec-titulo">O que você encontra</div>
+  <ul id="proj-itens"></ul>
+  <div class="regras" style="padding:14px 16px;border-radius:14px;margin:16px 0">
+    <b>Para usar os serviços, é preciso ser membro do MAP.</b>
+    <p class="muted" style="margin-top:6px">O cadastro de membro é gratuito. No MAP há serviços gratuitos para quem não pode pagar, e quem pode contribuir paga um valor social, que ajuda diretamente o profissional que doa o seu tempo para atender a comunidade.</p>
+  </div>
+  <button class="btn" data-go="membro">Quero me cadastrar como membro</button>
+  <a class="btn" id="proj-link" target="_blank" rel="noopener" style="margin-top:10px">Já sou membro: acessar o portal</a>
+</section>
+
+
 <section id="s-novo" class="screen" aria-labelledby="t-novo">
   <button class="voltar" data-voltar>‹ Voltar</button><br>
   <span class="passo">Primeira vez no MAP</span>
@@ -705,7 +730,19 @@ window.PortalMAP=(function(){
   }
   $('c-home').innerHTML=
     cartao('novo','star','É a minha primeira vez no MAP','Faça seu cadastro e entre para a comunidade.','c1')+
-    cartao('ja','key','Já sou do MAP','Acesse benefícios, vagas e parcerias.','c2');
+    cartao('ja','key','Já sou do MAP','Acesse benefícios, vagas e parcerias.','c2')+
+    cartao('projetos','gift','Conheça os projetos do MAP','Educação, empreendedorismo, empregabilidade e mais.','c3');
+
+  var PROJ={
+    educa:{nome:'Educa Army',area:'Área educacional',ic:'star',cls:'c1',url:'https://movimentoarmypower.github.io/educa-army/',desc:'O portal de educação do MAP: cursos, turmas e materiais para aprender e se desenvolver.',itens:['Cursos de idiomas','Educação financeira e cidadania','Cursos preparatórios e formação complementar','Biblioteca e materiais de estudo','Certificados de participação']},
+    empreende:{nome:'Empreende Army',area:'Área para empreendedores',ic:'gift',cls:'c3',url:'https://movimentoarmypower.github.io/empreende-army/',desc:'O portal de quem empreende no MAP: rede de apoio, ferramentas e oportunidades para fortalecer o seu negócio.',itens:['Rede de empreendedores do MAP','Ferramentas e materiais para o seu negócio','Orientação e mentoria','Divulgação e trocas entre membros']},
+    be:{nome:'Banco de Empregos MAP',area:'Área de empregabilidade',ic:'heart',cls:'c4',url:'https://movimentoarmypower.github.io/banco-de-empregos/',desc:'O portal de trabalho, renda e autonomia do MAP: orientação, preparação e oportunidades para a sua carreira.',itens:['Diagnóstico profissional e indicação do seu caminho','Preparação de currículo e entrevistas','Imagem profissional','Oportunidades e encaminhamento para vagas']}
+  };
+  $('c-projetos').innerHTML=Object.keys(PROJ).map(function(k){var p=PROJ[k];return cartao('proj:'+k,p.ic,p.nome,p.area,p.cls)}).join('');
+  function abrirProj(k){var p=PROJ[k];if(!p)return;
+    $('proj-area').textContent=p.area;$('t-proj').textContent=p.nome;$('proj-desc').textContent=p.desc;
+    $('proj-itens').innerHTML=p.itens.map(function(x){return '<li>'+esc(x)+'</li>'}).join('');
+    $('proj-link').setAttribute('href',p.url);ir('proj');}
   $('c-novo').innerHTML=
     cartao('membro','users','Quero ser membro','Entrar nos grupos da comunidade.','c1')+
     cartao('voluntario','heart','Quero ser voluntária(o)','Vagas da equipe, Banco de Mentores e oportunidades acadêmicas.','c4')+
@@ -714,7 +751,8 @@ window.PortalMAP=(function(){
     cartao('beneficios','gift','Acessar benefícios','Escolha até 3 projetos.','c1')+
     cartao('voluntario','heart','Vagas de voluntariado','Portal do RH: vagas por projeto e setor.','c4')+
     cartao('parceria','link','Parcerias e apoio','Mural de parcerias e formulários.','c3')+
-    cartao('portal','user','Minha área','Meu perfil, minha jornada e meus eventos.','c2');
+    cartao('portal','user','Minha área','Meu perfil, minha jornada e meus eventos.','c2')+
+    cartao('projetos','star','Portais dos projetos','Educa Army, Empreende Army, Banco de Empregos e mais.','c3');
   $('c-parceria').innerHTML=
     cartao('apoio','mega','Apoiar o MAP','Grande empresa, MEI, imprensa, criador(a), fanbase, madrinha/padrinho ou MAPStream.','c1')+
     cartao('profissional','brief','Parceiro profissional','Doe 50% de vagas gratuitas e 50% com valores sociais.','c3');
@@ -744,7 +782,8 @@ window.PortalMAP=(function(){
     if(b)go(b.getAttribute('data-go'));
   });
   function go(k){
-    if(k==='novo'||k==='ja'||k==='parceria'){ir(k)}
+    if(k==='novo'||k==='ja'||k==='parceria'||k==='projetos'){ir(k)}
+    else if(k.indexOf('proj:')===0){abrirProj(k.slice(5))}
     else if(k==='membro'){S.caminho='membro';abrirMembro()}
     else if(k==='voluntario'){S.caminho='voluntario';abrirVagas()}
     else if(k==='beneficios'){S.caminho='beneficios';abrirLista('beneficios')}
