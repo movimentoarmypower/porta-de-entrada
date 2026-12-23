@@ -1399,5 +1399,86 @@ window.PortalMAP=(function(){
 (function(){try{var m=location.search.match(/[?&]l=(LT-\d{4}-B\d{2})/);if(!m)return;var k='mapLote:'+m[1];if(localStorage.getItem(k))return;localStorage.setItem(k,'1');
 fetch('https://script.google.com/macros/s/AKfycbz726zGhy4aDOOMWJHMOYh6h6QKpm6svEQFk9RxIBrjuYhoY9C9MvgqZopIOnhF3nWu/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:'loteClique',args:[{c:m[1]}]}),redirect:'follow'}).catch(function(){});}catch(e){}})();
 </script>
+<script>window.MAP_TRK_CFG={portal:"porta-de-entrada",api:"https://script.google.com/macros/s/AKfycbz726zGhy4aDOOMWJHMOYh6h6QKpm6svEQFk9RxIBrjuYhoY9C9MvgqZopIOnhF3nWu/exec",pagina:function(){var s=document.querySelector(".screen.on");return s?s.id.replace(/^s-/,""):""}};</script>
+<script>
+/* ---------- MAP – estatística de acessos, páginas e cliques (todos os portais) – 23/12/2026 ----------
+   Registra: abertura do portal, páginas visitadas e textos dos botões/links clicados. Nunca registra o que é digitado. */
+(function () {
+  var CFG = window.MAP_TRK_CFG || {}; var PORTAL = CFG.portal || 'portal';
+  if (window.__mapTrk) return; window.__mapTrk = true;
+  function rnd() { var a = new Uint8Array(18); (window.crypto || window.msCrypto).getRandomValues(a); return Array.prototype.map.call(a, function (b) { return 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[b % 64]; }).join(''); }
+  function lerS(k, store) { try { return store.getItem(k); } catch (e) { return null; } }
+  function gravar(k, v, store) { try { store.setItem(k, v); } catch (e) {} }
+  var KS = 'map_trk_s_' + PORTAL, sessao = lerS(KS, sessionStorage) || rnd(); gravar(KS, sessao, sessionStorage);
+  var visitante = lerS('map_trk_v', localStorage) || rnd(); gravar('map_trk_v', visitante, localStorage);
+  var ua = navigator.userAgent || '', disp = /iPad|Tablet/i.test(ua) ? 'tablet' : (/Mobi|Android|iPhone/i.test(ua) ? 'celular' : 'computador');
+  var origem = ''; try { var r = document.referrer ? new URL(document.referrer).hostname : ''; origem = r && r !== location.hostname ? r.replace(/^www\.|^l\.|^lm\.|^m\./, '') : ''; } catch (e) {}
+  try { var u = new URLSearchParams(location.search).get('utm_source'); if (u) origem = u; } catch (e) {}
+  var fila = [], atual = '', ultimoEnvio = 0, conf = null, token = null;
+  function nomePagina() {
+    if (CFG.pagina) { try { var x = CFG.pagina(); if (x) return String(x); } catch (e) {} }
+    var h = (location.hash || '').slice(1).split(/[?&=]/)[0];
+    var q = ''; try { q = new URLSearchParams(location.search).get('pagina') || ''; } catch (e) {}
+    return (h || q || 'inicio').slice(0, 80);
+  }
+  function pagina(n) { n = n || nomePagina(); if (n === atual) return; atual = n; fila.push({ t: 'pagina', p: n }); }
+  window.MAPTRK = { pagina: function (n) { pagina(String(n || '').slice(0, 80)); }, enviar: function () { enviar(); } };
+  document.addEventListener('click', function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('a,button,[role=button],[role=tab],[onclick],summary,label,[data-v],[data-aba]') : null;
+    if (!el || el.closest('[data-trk-ignorar]')) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || (el.tagName === 'LABEL' && !el.querySelector('input[type=checkbox],input[type=radio]'))) return;
+    var t = el.getAttribute('aria-label') || el.getAttribute('title') || '';
+    if (!t) { var c = el.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('input,textarea,select,svg,small'), function (z) { z.remove(); }); t = c.textContent || ''; }
+    t = t.replace(/\s+/g, ' ').trim().slice(0, 100);
+    if (!t) { var hr = el.getAttribute('href') || ''; t = hr.indexOf('#') === 0 ? hr : (el.getAttribute('data-v') || el.getAttribute('data-aba') || el.tagName.toLowerCase()); }
+    fila.push({ t: 'clique', p: atual || nomePagina(), a: t });
+    setTimeout(function () { pagina(); }, 450);
+  }, true);
+  window.addEventListener('hashchange', function () { pagina(); });
+  // Conexão: usa o Supabase do próprio portal (identifica quem está logado) ou, nas páginas do Apps Script, a configuração pública do MAP OS
+  function obterConf() {
+    if (typeof sb !== 'undefined' && sb && sb.supabaseUrl) return Promise.resolve({ url: sb.supabaseUrl, chave: sb.supabaseKey, sb: sb });
+    if (conf) return Promise.resolve(conf);
+    if (!CFG.api) return Promise.resolve(null);
+    var c = lerS('map_trk_cfg', sessionStorage); if (c) { try { conf = JSON.parse(c); return Promise.resolve(conf); } catch (e) {} }
+    return fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'campConfig', args: [] }) })
+      .then(function (r) { return r.json(); }).then(function (j) { var x = j && j.r; if (x && x.ok && x.url && x.chave) { conf = { url: x.url, chave: x.chave }; gravar('map_trk_cfg', JSON.stringify(conf), sessionStorage); } return conf; })
+      .catch(function () { return null; });
+  }
+  function enviar(saindo) {
+    if (typeof VC !== 'undefined' && VC && VC.real) { fila.length = 0; return; } // "Ver como" da Gestão Geral não conta como acesso da outra pessoa
+    var agora = Date.now(); if (!fila.length && agora - ultimoEnvio < 55000) return;
+    var lote = fila.splice(0, 50); ultimoEnvio = agora;
+    var corpo = { p: { sessao: sessao, visitante: visitante, portal: PORTAL, disp: disp, origem: origem, eventos: lote } };
+    obterConf().then(function (c) {
+      if (!c) { fila = lote.concat(fila); return; }
+      if (c.sb && !saindo) {
+        c.sb.auth.getSession().then(function (s) { token = s && s.data && s.data.session ? s.data.session.access_token : null; }).catch(function () {});
+        return c.sb.schema('nucleo').rpc('acesso_registrar', corpo).then(function (r) { if (r && r.error && lote.length) fila = lote.concat(fila).slice(0, 200); });
+      }
+      return fetch(c.url + '/rest/v1/rpc/acesso_registrar', { method: 'POST', keepalive: !!saindo,
+        headers: { 'Content-Type': 'application/json', 'Content-Profile': 'nucleo', apikey: c.chave, Authorization: 'Bearer ' + (token || c.chave) },
+        body: JSON.stringify(corpo) }).catch(function () {});
+    });
+  }
+  setInterval(function () { if (document.visibilityState !== 'hidden') enviar(); }, 10000);
+  setInterval(function () { if (document.visibilityState !== 'hidden') pagina(); }, 3000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') enviar(true); else enviar(); });
+  window.addEventListener('pagehide', function () { enviar(true); });
+  function iniciar() { pagina(); setTimeout(enviar, 2500); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+  // Aviso de transparência (uma vez por aparelho)
+  function aviso() {
+    if (lerS('map_trk_aviso', localStorage)) return;
+    var d = document.createElement('div'); d.setAttribute('data-trk-ignorar', '1'); d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;max-width:430px;background:#fff;color:#2b1736;border:1px solid #e3d3ec;border-radius:14px;box-shadow:0 8px 28px rgba(64,20,67,.18);padding:12px 14px;font:14px/1.45 Arial,Helvetica,sans-serif';
+    d.innerHTML = 'Para melhorar os projetos do MAP, este portal registra as páginas visitadas e os botões clicados. Não registramos o que você digita.' + (CFG.privacidade ? ' <a href="' + CFG.privacidade + '" style="color:#7b2a92;font-weight:700">Saiba mais</a>.' : '') + ' <button type="button" style="margin-left:6px;background:#7b2a92;color:#fff;border:0;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer">Entendi</button>';
+    d.querySelector('button').onclick = function () { gravar('map_trk_aviso', '1', localStorage); d.remove(); };
+    document.body.appendChild(d);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aviso); else setTimeout(aviso, 800);
+})();
+
+</script>
 </body>
 </html>
