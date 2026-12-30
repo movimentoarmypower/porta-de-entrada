@@ -1124,5 +1124,26 @@ window.PortalMAP=(function(){
   }
 })();
 </script>
+<style>
+.tc-faixa{box-sizing:border-box;display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;margin-top:18px;border-radius:18px;padding:16px 18px;background:#fff;border:2px solid #772C81;color:#3D1142;text-decoration:none}.tc-faixa b{display:block;font-size:1.05rem}.tc-faixa small{color:#65566d}.tc-faixa>span:last-child{flex-shrink:0;background:#772C81;color:#fff;font-weight:800;border-radius:999px;padding:8px 14px;font-size:.88rem}
+.tc-bl{background:#fff;border:2px solid #772C81;border-radius:18px;padding:18px;margin:16px 0 22px}.tc-bl h3{margin:0 0 4px;font-size:1.15rem}.tc-bl p{margin:0 0 8px}.tc-bl ul{list-style:none;margin:0;padding:0}.tc-bl a{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #e6dbea;padding:12px 0;min-height:44px;color:inherit;text-decoration:none}.tc-bl a b{display:block;color:#3D1142}.tc-bl a small{color:#65566d}.tc-bl a>span:last-child{flex-shrink:0;color:#772C81;font-weight:800}
+.tc-faixa:focus-visible,.tc-bl a:focus-visible{outline:3px solid #37BBCA;outline-offset:2px}
+</style>
+<script>
+/* Vagas do time criativo (Comunicação & Marketing): abertas e fechadas na sala Equipe do MAP OS. Sem vaga aberta, nada aparece aqui. */
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbz726zGhy4aDOOMWJHMOYh6h6QKpm6svEQFk9RxIBrjuYhoY9C9MvgqZopIOnhF3nWu/exec', PAG = 'https://movimentoarmypower.github.io/map-os/time-criativo.html?via=porta';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function mostra() {
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'selConfig', args: [] }), redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (j) {
+      var l = ((j.r && j.r.ok && j.r.times) || []).filter(function (t) { return t.aberto; }); if (!l.length) return;
+      var casa = document.getElementById('c-home'), rh = document.querySelector('#s-vagas #rh-areas-rot');
+      if (casa) casa.insertAdjacentHTML('afterend', '<a class="tc-faixa" href="' + PAG + '"><span><b>Vagas abertas no time criativo</b><small>' + l.map(function (t) { return esc(t.nome); }).join(', ') + '. Trabalho voluntário.</small></span><span>Ver vagas</span></a>');
+      if (rh) rh.insertAdjacentHTML('beforebegin', '<div class="tc-bl"><h3>Time criativo: Comunicação &amp; Marketing</h3><p class="muted">Escolha um time e faça a trilha, direto pelo celular.</p><ul>' + l.map(function (t) { return '<li><a href="' + PAG + '&time=' + encodeURIComponent(t.nome) + '"><span><b>' + esc(t.nome) + '</b><small>' + esc(t.vaga) + '</small></span><span>Quero esta</span></a></li>'; }).join('') + '</ul></div>');
+    }).catch(function () {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mostra); else mostra();
+})();
+</script>
 </body>
 </html>
